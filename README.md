@@ -27,6 +27,16 @@ This app's transcript mode is a best-effort live capture using your Mac micropho
 - Xcode 16+ or Swift 5.10+
 - Active Libby account (via your library)
 
+## Download
+
+Download **LibbyMac-…-macOS.zip** from [Releases](https://github.com/elliotreich/libby-mac/releases). The app supports Apple silicon and macOS 13 or later.
+
+1. Unzip the archive and drag **LibbyMac.app** into **Applications**.
+2. Open LibbyMac. In the warning, click **Done**, then go to System Settings → Privacy & Security and click **Open Anyway**.
+3. Sign in to Libby with your own library card. The release includes no account or library login data.
+
+The optional transcript feature requests microphone and speech recognition access when first used. The required privacy descriptions are included in the app bundle.
+
 ## Build & Run
 
 ```bash
@@ -44,20 +54,6 @@ swift build -c release
 # Then click the menu bar icon (books.vertical) to open the compact player
 ```
 
-## Required macOS privacy keys for transcript feature
-
-Before using `Transcript (Beta)`, add these keys to your app target's `Info.plist` in Xcode:
-
-- `NSSpeechRecognitionUsageDescription`
-- `NSMicrophoneUsageDescription`
-
-Example values:
-
-- `NSSpeechRecognitionUsageDescription`: `Transcribe currently playing audiobook audio into short, timestamped notes.`
-- `NSMicrophoneUsageDescription`: `Capture audio for live transcript while listening.`
-
-Without these keys, macOS speech/mic permission requests can fail or crash.
-
 ## Tests
 
 No automated test suite yet. Verification is manual + `swift build`:
@@ -73,15 +69,12 @@ Logic is thin (hotkey registration, WebView rewind) — future `Tests/` could co
 
 - **Hotkeys:** Carbon `RegisterEventHotKey` in `Sources/LibbyMac/HotKeyManager.swift` — `Option+Shift+5/0/9`. Change `kVK_ANSI_*` there.
 - **WebView:** `LibbyWebView.swift` — persistent `WKWebsiteDataStore`, rewind via JS. Update `https://libbyapp.com` URL there if Libby changes.
-- **Transcript:** `TranscriptManager.swift` — Apple Speech, requires mic/speech entitlements. Add keys to `Info.plist` as above.
+- **Transcript:** `TranscriptManager.swift` — Apple Speech. The bundled `Resources/Info.plist` includes the microphone and speech recognition usage descriptions required by macOS.
 - **Updates:** `git pull && swift build -c release` — no migrations.
 
-## Distribution
+## Release build
 
-To install as an app on your Mac:
-
-1. In Xcode: `Product` → `Archive`
-2. Organizer: `Distribute App` → `Copy App`
+Run `./scripts/build-release.sh` to create a signed app bundle and ZIP archive. It prints the archive's SHA-256 checksum.
 
 ## License
 
